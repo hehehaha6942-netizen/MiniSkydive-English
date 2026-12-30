@@ -53,7 +53,7 @@ class VoiceInputController(
             try {
                 localSpeech.ensureInitialized()
             } catch (e: Throwable) {
-                onStatusError("离线语音模型加载失败: ${e.message ?: "unknown"}")
+                onStatusError("Offline voice model failed to load: ${e.message ?: "unknown"}")
             }
         }
     }
@@ -71,7 +71,7 @@ class VoiceInputController(
                 localSpeech.ensureInitialized()
                 localSpeech.resetVad()
             } catch (e: Throwable) {
-                onStatusError("离线语音引擎初始化异常: ${e.message ?: "unknown"}")
+                onStatusError("Offline voice engine failed to start: ${e.message ?: "unknown"}")
                 return@launch
             }
 
@@ -82,7 +82,7 @@ class VoiceInputController(
                 AudioFormat.ENCODING_PCM_16BIT
             )
             if (minBuf <= 0) {
-                onStatusError("麦克风初始化失败，请检查录音权限")
+                onStatusError("Microphone failed, check recording permission")
                 return@launch
             }
             val shortWin = ShortArray(512)
@@ -101,7 +101,7 @@ class VoiceInputController(
                         (minBuf * 2).coerceAtLeast(sampleRate * 2)
                     )
                 } catch (e: Exception) {
-                    onStatusError("无法打开麦克风: ${e.message}")
+                    onStatusError("Cannot open microphone: ${e.message}")
                     delay(reopenBackoffMs)
                     reopenBackoffMs = (reopenBackoffMs * 2).coerceAtMost(2500L)
                     continue
@@ -263,7 +263,7 @@ class VoiceInputController(
                 }
             } catch (e: Exception) {
                 if (listeningEnabled.get() && isActive) {
-                    onStatusError("语音识别出错: ${(e.message ?: "unknown").take(90)}")
+                    onStatusError("Speech recognition error: ${(e.message ?: "unknown").take(90)}")
                 }
             }
         }
