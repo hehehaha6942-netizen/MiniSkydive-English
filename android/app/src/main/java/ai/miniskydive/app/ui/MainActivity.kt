@@ -103,7 +103,7 @@ class MainActivity : AppCompatActivity() {
         })
         headerRow.addView(titleCol, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         val topStop = TextView(this).apply {
-            text = "停止运行"
+            text = "Stop"
             visibility = if (FloatingCompanionService.isRunningService) View.VISIBLE else View.GONE
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
@@ -117,15 +117,15 @@ class MainActivity : AppCompatActivity() {
         root.addView(headerRow)
 
         // 1. Permissions Card
-        val permCard = sectionCard("系统权限")
+        val permCard = sectionCard("System permissions")
         accStatusLabel = statusTag()
         permCard.addView(
-            permissionRow("无障碍服务", "授权查看当前屏幕并执行触控操作", accStatusLabel, "去开启") {
+            permissionRow("Accessibility service", "View the screen and perform touch actions", accStatusLabel, "Enable") {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val tipBtn = actionChip("若开关无法点击：打开应用信息 → 右上角 ⋮ → 允许受限设置") {
+            val tipBtn = actionChip("Switch greyed out? App info → ⋮ → Allow restricted settings") {
                 val intent = Intent(
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:$packageName")
@@ -140,7 +140,7 @@ class MainActivity : AppCompatActivity() {
 
         overlayStatusLabel = statusTag()
         permCard.addView(
-            permissionRow("悬浮窗", "在其他应用上方显示语音胶囊与屏幕标注", overlayStatusLabel, "去开启") {
+            permissionRow("Floating window", "Show the voice pill and markings over other apps", overlayStatusLabel, "Enable") {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:$packageName")
@@ -151,7 +151,7 @@ class MainActivity : AppCompatActivity() {
 
         micStatusLabel = statusTag()
         permCard.addView(
-            permissionRow("麦克风", "实时语音输入与随时打断", micStatusLabel, "去授权") {
+            permissionRow("Microphone", "Live voice input and interruption", micStatusLabel, "Grant") {
                 val perms = mutableListOf(Manifest.permission.RECORD_AUDIO)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     perms.add(Manifest.permission.POST_NOTIFICATIONS)
@@ -162,9 +162,9 @@ class MainActivity : AppCompatActivity() {
         root.addView(permCard, cardParams())
 
         // 2. Vision LLM Config Card
-        val llmCard = sectionCard("模型配置")
+        val llmCard = sectionCard("Model settings")
         llmUrlField = inputBox("https://api.example.com/v1")
-        llmModelField = inputBox("输入视觉模型名称")
+        llmModelField = inputBox("Vision model name")
         llmKeyField = inputBox("sk-...", secret = true)
 
         llmCard.addView(labeledInputRow("Base URL", llmUrlField))
@@ -173,19 +173,19 @@ class MainActivity : AppCompatActivity() {
         root.addView(llmCard, cardParams())
 
         // 3. Speech Recognition Card
-        val asrCard = sectionCard("语音识别")
+        val asrCard = sectionCard("Speech recognition")
         val radioGroup = RadioGroup(this).apply {
             orientation = RadioGroup.VERTICAL
         }
         asrLocalRadio = RadioButton(this).apply {
             id = View.generateViewId()
-            text = "本地语音识别"
+            text = "On-device recognition"
             setTextColor(Color.parseColor("#E2E8F0"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
         }
         asrRemoteRadio = RadioButton(this).apply {
             id = View.generateViewId()
-            text = "自定义语音接口"
+            text = "Custom speech API"
             setTextColor(Color.parseColor("#E2E8F0"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
         }
@@ -199,8 +199,8 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, dp(8), 0, 0)
         }
         asrUrlField = inputBox("https://api.example.com/v1/audio/transcriptions")
-        asrModelField = inputBox("输入 ASR 模型名称")
-        asrKeyField = inputBox("独立 ASR Key (留空则复用 LLM Key)", secret = true)
+        asrModelField = inputBox("ASR model name")
+        asrKeyField = inputBox("ASR key (blank = use LLM key)", secret = true)
         remoteAsrBox.addView(labeledInputRow("ASR URL", asrUrlField))
         remoteAsrBox.addView(labeledInputRow("ASR Model", asrModelField))
         remoteAsrBox.addView(labeledInputRow("ASR Key", asrKeyField))
@@ -212,9 +212,9 @@ class MainActivity : AppCompatActivity() {
         root.addView(asrCard, cardParams())
 
         // 3b. Voice Output (TTS) Card
-        val ttsCard = sectionCard("语音输出 (TTS)")
+        val ttsCard = sectionCard("Voice output (TTS)")
         ttsEnabledCheck = CheckBox(this).apply {
-            text = "启用助手语音播报（说话或点击停止可立即打断）"
+            text = "Speak replies (talk or tap Stop to interrupt)"
             setTextColor(Color.parseColor("#E2E8F0"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
             isChecked = true
@@ -223,10 +223,10 @@ class MainActivity : AppCompatActivity() {
         root.addView(ttsCard, cardParams())
 
         // 4. Launch / Stop Buttons
-        val launchBtn = primaryButton("保存并启动", "#4F46E5", "#06B6D4") {
+        val launchBtn = primaryButton("Save & Start", "#4F46E5", "#06B6D4") {
             saveAndLaunchCompanion()
         }
-        val stopBtn = primaryButton("停止运行", "#1E293B", "#475569") {
+        val stopBtn = primaryButton("Stop", "#1E293B", "#475569") {
             stopCompanionService()
         }
         root.addView(launchBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -273,12 +273,12 @@ class MainActivity : AppCompatActivity() {
         prefs.save(settings)
 
         if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "请先开启「悬浮窗权限」", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Enable the floating window permission first", Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             return
         }
         if (!isAccessibilityEnabled()) {
-            Toast.makeText(this, "已保存配置！请开启「MiniSkydive 无障碍服务」以便控屏", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Saved! Enable the MiniSkydive accessibility service", Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             return
         }
@@ -286,7 +286,7 @@ class MainActivity : AppCompatActivity() {
         val svcIntent = Intent(this, FloatingCompanionService::class.java)
         ContextCompat.startForegroundService(this, svcIntent)
         headerStopBtn?.visibility = View.VISIBLE
-        Toast.makeText(this, "MiniSkydive 悬浮胶囊已启动！点击胶囊右侧 ✕ 可随时退出", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "MiniSkydive started! Tap ✕ on the pill to exit", Toast.LENGTH_LONG).show()
     }
 
     private fun stopCompanionService() {
@@ -300,7 +300,7 @@ class MainActivity : AppCompatActivity() {
         }
         stopService(Intent(this, FloatingCompanionService::class.java))
         headerStopBtn?.visibility = View.GONE
-        Toast.makeText(this, "已停止运行并退出悬浮窗", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Stopped and closed the floating window", Toast.LENGTH_SHORT).show()
     }
 
     private fun refreshPermissionBadges() {
@@ -322,7 +322,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setBadgeState(tv: TextView, granted: Boolean) {
-        tv.text = if (granted) "已开启" else "未开启"
+        tv.text = if (granted) "On" else "Off"
         tv.setTextColor(Color.parseColor(if (granted) "#10B981" else "#F59E0B"))
         tv.background = cardDrawable(if (granted) "#1A10B981" else "#1AF59E0B", if (granted) "#10B981" else "#F59E0B", 12f)
     }
