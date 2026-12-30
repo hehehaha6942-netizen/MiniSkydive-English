@@ -63,7 +63,7 @@ class SkydiveMobileBrain(
         if (!isRunning()) {
             bridge.onStateChanged(
                 if (enabled) BrainState.LISTENING else BrainState.PAUSED,
-                if (enabled) "正在聆听指令…" else "已暂停"
+                if (enabled) "Listening…" else "Paused"
             )
         }
     }
@@ -87,7 +87,7 @@ class SkydiveMobileBrain(
         if (!isShutdown.get()) {
             bridge.onStateChanged(
                 if (liveListening.get()) BrainState.LISTENING else BrainState.IDLE,
-                if (silent) "" else "已打断"
+                if (silent) "" else "Interrupted"
             )
         }
     }
@@ -115,7 +115,7 @@ class SkydiveMobileBrain(
         if (ActionParser.matchInstantStop(text)) {
             interrupt(reason = "voice_stop")
             if (!isPartial) {
-                bridge.onAssistantSay("已停止当前操作")
+                bridge.onAssistantSay("Stopped the current action")
             }
             return null
         }
@@ -124,7 +124,7 @@ class SkydiveMobileBrain(
         ActionParser.matchInstantClear(text)?.let { clearCmd ->
             bridge.onOverlayCommand(clearCmd, null)
             if (!isPartial) {
-                bridge.onAssistantSay("已清除屏幕标注")
+                bridge.onAssistantSay("Screen markings cleared")
             }
             return null
         }
@@ -162,11 +162,11 @@ class SkydiveMobileBrain(
                 if (!coroutineContext.isActive || runGeneration.get() != myGen || isShutdown.get()) {
                     return@launch
                 }
-                val msg = (e.message ?: "请求失败").take(140)
-                bridge.onAssistantSay("调用模型出错：$msg")
+                val msg = (e.message ?: "Request failed").take(140)
+                bridge.onAssistantSay("Model error: $msg")
                 bridge.onStateChanged(
                     if (liveListening.get()) BrainState.LISTENING else BrainState.IDLE,
-                    "错误"
+                    "Error"
                 )
             } finally {
                 if (activeJob === coroutineContext[Job]) {
@@ -181,8 +181,8 @@ class SkydiveMobileBrain(
     private suspend fun runClosedLoop(goal: String, myGen: Long) {
         val settings = settingsProvider()
         if (settings.llmBaseUrl.isBlank()) {
-            bridge.onAssistantSay("请先在 MiniSkydive 设置中填写模型 Base URL 与 API Key")
-            bridge.onStateChanged(if (liveListening.get()) BrainState.LISTENING else BrainState.IDLE, "未配置模型")
+            bridge.onAssistantSay("Add the model Base URL and API key in MiniSkydive settings")
+            bridge.onStateChanged(if (liveListening.get()) BrainState.LISTENING else BrainState.IDLE, "No model configured")
             return
         }
 
@@ -201,8 +201,8 @@ class SkydiveMobileBrain(
             val rawSnap = bridge.captureScreen()
             if (runGeneration.get() != myGen || isShutdown.get()) return
             if (rawSnap == null) {
-                bridge.onAssistantSay("无法截取当前屏幕，请先开启 MiniSkydive 无障碍控屏服务")
-                bridge.onStateChanged(if (liveListening.get()) BrainState.LISTENING else BrainState.IDLE, "需要无障碍权限")
+                bridge.onAssistantSay("Cannot capture the screen. Enable the MiniSkydive accessibility service")
+                bridge.onStateChanged(if (liveListening.get()) BrainState.LISTENING else BrainState.IDLE, "Accessibility permission needed")
                 return
             }
 
@@ -407,7 +407,7 @@ class SkydiveMobileBrain(
             if (needSlowReflection && totalSteps < maxSteps) {
                 kotlin.coroutines.coroutineContext.ensureActive()
                 if (runGeneration.get() != myGen || isShutdown.get()) return
-                bridge.onStateChanged(BrainState.PLANNING, "正在验证执行结果…")
+                bridge.onStateChanged(BrainState.PLANNING, "Checking the result…")
                 val verifySnap = bridge.captureScreen() ?: rawSnap
                 if (runGeneration.get() != myGen || isShutdown.get()) return
                 val verifyAnnotated = applyCrosshairIfNeeded(verifySnap, lastExecutedCmd)
@@ -431,7 +431,7 @@ class SkydiveMobileBrain(
                 if (decision.taskCompleted) {
                     if (spokenTextsInTurn.isEmpty()) {
                         val doneText = sawDoneCmd?.text?.trim().orEmpty()
-                        bridge.onAssistantSay(doneText.ifEmpty { "已完成：$goal" })
+                        bridge.onAssistantSay(doneText.ifEmpty { "Done: $goal" })
                     }
                     break
                 }
@@ -448,7 +448,7 @@ class SkydiveMobileBrain(
         if (runGeneration.get() == myGen && !isShutdown.get()) {
             bridge.onStateChanged(
                 if (liveListening.get()) BrainState.LISTENING else BrainState.IDLE,
-                if (liveListening.get()) "正在聆听指令…" else "就绪"
+                if (liveListening.get()) "Listening…" else "Ready"
             )
         }
     }
